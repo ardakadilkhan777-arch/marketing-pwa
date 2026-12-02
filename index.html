@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Zhanik Marketing Manager</title>
+
+    <meta name="theme-color" content="#2563eb">
+    <meta name="description" content="Маркетингтік тапсырмаларды басқару">
+
+    <link rel="manifest" href="./manifest.webmanifest">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px #00000010;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h1 {
+            color: #2563eb;
+            font-size: 27px;
+        }
+
+        h2 {
+            font-size: 20px;
+        }
+
+        input, select, button {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        input, select {
+            border: 1px solid #cbd5e1;
+            min-width: 0;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+        }
+
+        .language {
+            background: #e0e7ff;
+            color: #1d4ed8;
+        }
+
+        .add {
+            background: #2563eb;
+            color: white;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 10px;
+        }
+
+        .task {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 10px;
+        }
+
+        .task-content {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .task.done .task-content {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .channel {
+            display: block;
+            font-size: 12px;
+            color: #2563eb;
+            margin-top: 5px;
+        }
+
+        .delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .stats {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stats span {
+            background: #eff6ff;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        #empty {
+            text-align: center;
+            color: gray;
+            padding: 20px;
+        }
+
+        @media(max-width: 600px) {
+            form {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Zhanik Marketing Manager</h1>
+            <p id="subtitle">
+                Маркетингтік тапсырмаларды басқару
+            </p>
+        </div>
+
+        <button class="language" id="languageBtn">
+            Русский
+        </button>
+    </header>
+
+    <hr>
+
+    <h2 id="formTitle">Жаңа маркетингтік тапсырма</h2>
+
+    <form id="taskForm">
+
+        <input
+            type="text"
+            id="taskInput"
+            placeholder="Жарнамалық тапсырма енгізіңіз"
+            maxlength="120"
+            required
+        >
+
+        <select id="channel">
+            <option value="Instagram">Instagram</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Website">Сайт</option>
+            <option value="Email">Email</option>
+            <option value="Other">Басқа</option>
+        </select>
+
+        <button class="add" type="submit" id="addBtn">
+            Қосу
+        </button>
+
+    </form>
+
+    <div class="stats">
+        <span>
+            <span id="totalText">Барлығы:</span>
+            <strong id="total">0</strong>
+        </span>
+
+        <span>
+            <span id="doneText">Орындалды:</span>
+            <strong id="done">0</strong>
+        </span>
+
+        <span>
+            <span id="leftText">Қалды:</span>
+            <strong id="left">0</strong>
+        </span>
+    </div>
+
+    <hr>
+
+    <h2 id="listTitle">Маркетингтік жоспар</h2>
+
+    <div id="taskList"></div>
+
+    <p id="empty">
+        Әзірге тапсырмалар жоқ.
+    </p>
+
+</div>
+
+<script>
+
+    const STORAGE_KEY = "marketingTasks";
+
+    let tasks = [];
+    let language = localStorage.getItem("marketingLanguage") || "kk";
+
+    const translations = {
+
+        kk: {
+            subtitle: "Маркетингтік тапсырмаларды басқару",
+            formTitle: "Жаңа маркетингтік тапсырма",
+            placeholder: "Жарнамалық тапсырма енгізіңіз",
+            add: "Қосу",
+            total: "Барлығы:",
+            done: "Орындалды:",
+            left: "Қалды:",
+            list: "Маркетингтік жоспар",
+            empty: "Әзірге тапсырмалар жоқ.",
+            delete: "Жою",
+            language: "Русский",
+            error: "Тапсырма атауын енгізіңіз."
+        },
+
+        ru: {
+            subtitle: "Управление маркетинговыми задачами",
+            formTitle: "Новая маркетинговая задача",
+            placeholder: "Введите рекламную задачу",
+            add: "Добавить",
+            total: "Всего:",
+            done: "Выполнено:",
+            left: "Осталось:",
+            list: "Маркетинговый план",
+            empty: "Пока задач нет.",
+            delete: "Удалить",
+            language: "Қазақша",
+            error: "Введите название задачи."
+        }
+
+    };
+
+    function saveTasks() {
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(tasks)
+        );
+
+    }
+
+    function render() {
+
+        const t = translations[language];
+
+        document.getElementById("subtitle").textContent = t.subtitle;
+        document.getElementById("formTitle").textContent = t.formTitle;
+        document.getElementById("taskInput").placeholder = t.placeholder;
+        document.getElementById("addBtn").textContent = t.add;
+        document.getElementById("totalText").textContent = t.total;
+        document.getElementById("doneText").textContent = t.done;
+        document.getElementById("leftText").textContent = t.left;
+        document.getElementById("listTitle").textContent = t.list;
+        document.getElementById("empty").textContent = t.empty;
+        document.getElementById("languageBtn").textContent = t.language;
+
+        document.getElementById("total").textContent = tasks.length;
+
+        document.getElementById("done").textContent =
+            tasks.filter(task => task.done).length;
+
+        document.getElementById("left").textContent =
+            tasks.filter(task => !task.done).length;
+
+        const list = document.getElementById("taskList");
+
+        list.replaceChildren();
+
+        document.getElementById("empty").hidden =
+            tasks.length > 0;
+
+        tasks.forEach(task => {
+
+            const item = document.createElement("div");
+
+            item.className = "task" + (task.done ? " done" : "");
+
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+            checkbox.checked = task.done;
+
+            checkbox.addEventListener("change", () => {
+
+                task.done = checkbox.checked;
+
+                saveTasks();
+                render();
+
+            });
+
+            const content = document.createElement("div");
+
+            content.className = "task-content";
+
+            const name = document.createElement("strong");
+
+            name.textContent = task.name;
+
+            const channel = document.createElement("span");
+
+            channel.className = "channel";
+            channel.textContent = task.channel;
+
+            content.append(name, channel);
+
+            const deleteButton = document.createElement("button");
+
+            deleteButton.textContent = t.delete;
+            deleteButton.className = "delete";
+
+            deleteButton.addEventListener("click", () => {
+
+                tasks = tasks.filter(
+                    element => element.id !== task.id
+                );
+
+                saveTasks();
+                render();
+
+            });
+
+            item.append(
+                checkbox,
+                content,
+                deleteButton
+            );
+
+            list.append(item);
+
+        });
+
+    }
+
+    document.getElementById("taskForm")
+        .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const name = document.getElementById("taskInput")
+                .value.trim();
+
+            if (!name) {
+
+                alert(translations[language].error);
+                return;
+
+            }
+
+            const channel = document.getElementById("channel").value;
+
+            tasks.unshift({
+
+                id: Date.now(),
+                name: name,
+                channel: channel,
+                done: false
+
+            });
+
+            saveTasks();
+
+            document.getElementById("taskInput").value = "";
+
+            render();
+
+        });
+
+    document.getElementById("languageBtn")
+        .addEventListener("click", () => {
+
+            language = language === "kk" ? "ru" : "kk";
+
+            localStorage.setItem("marketingLanguage", language);
+
+            render();
+
+        });
+
+    try {
+
+        const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        if (Array.isArray(saved)) {
+
+            tasks = saved.filter(task =>
+                task &&
+                typeof task.id === "number" &&
+                typeof task.name === "string" &&
+                typeof task.channel === "string" &&
+                typeof task.done === "boolean"
+            );
+
+        }
+
+    } catch (error) {
+
+        tasks = [];
+
+    }
+
+    render();
+
+    if ("serviceWorker" in navigator) {
+
+        window.addEventListener("load", () => {
+
+            navigator.serviceWorker
+                .register("./sw.js")
+                .catch(error => {
+                    console.error("Service Worker қатесі:", error);
+                });
+
+        });
+
+    }
+
+</script>
+
+</body>
+</html>
